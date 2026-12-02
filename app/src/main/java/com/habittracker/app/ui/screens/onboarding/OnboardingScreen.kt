@@ -1,6 +1,5 @@
 package com.habittracker.app.ui.screens.onboarding
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.text.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.habittracker.app.ui.navigation.Screen
 
 @Composable
@@ -75,7 +74,7 @@ fun OnboardingScreen(
                 text = pages[page].body,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.TextAlign.Center
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(40.dp))
 
@@ -90,9 +89,9 @@ fun OnboardingScreen(
                             .size(8.dp)
                             .background(
                                 if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                shape = androidx.compose.material3.MaterialTheme.shapes.circle
+                                shape = MaterialTheme.shapes.circle
                             )
-                    }
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
                 }
             }
