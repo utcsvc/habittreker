@@ -1,0 +1,185 @@
+<resources>
+    <!-- Приложение -->
+    <string name="app_name">Трекер привычек</string>
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_habits">Привычки</string>
+    <string name="nav_statistics">Статистика</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Онбординг -->
+    <string name="onboarding_1_title">Добро пожаловать</string>
+    <string name="onboarding_1_description">
+        Отслеживайте свои привычки, стройте серии дней и становитесь лучше каждый день.
+    </string>
+    <string name="onboarding_2_title">Напоминания</string>
+    <string name="onboarding_2_description">
+        Настройте удобное время для каждой привычки — приложение напомнит, даже если экран заблокирован.
+    </string>
+    <string name="onboarding_3_title">Статистика и виджеты</string>
+    <string name="onboarding_3_description">
+        Следите за прогрессом на календаре-тепловой карте и добавляйте стильные виджеты на рабочий стол.
+    </string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_finish">Начать</string>
+
+    <!-- Экран «Сегодня» -->
+    <string name="today_title">Сегодня</string>
+    <string name="today_greeting">Доброе утро</string>
+    <string name="today_good_afternoon">Добрый день</string>
+    <string name="today_good_evening">Добрый вечер</string>
+    <string name="today_subtitle">Что планируете сделать прямо сейчас?</string>
+    <string name="today_no_habits">На сегодня привычек не запланировано</string>
+    <string name="today_add_habit">Добавить привычку</string>
+    <string name="today_progress">Прогресс дня</string>
+    <string name="today_completed">выполнено</string>
+    <string name="today_of">из</string>
+    <string name="today_mark_done">Отметить выполнённым</string>
+    <string name="today_mark_undone">Снять отметку</string>
+
+    <!-- Список привычек -->
+    <string name="habits_title">Мои привычки</string>
+    <string name="habits_empty">У вас ещё нет привычек</string>
+    <string name="habits_empty_subtitle">Создайте первую привычку и начните отслеживать прогресс</string>
+    <string name="habits_add_fab">Новая привычка</string>
+    <string name="habit_active">Активна</string>
+    <string name="habit_archived">В архиве</string>
+    <string name="habit_every_day">Ежедневно</string>
+    <string name="habit_weekdays">По дням недели</string>
+    <string name="habit_n_times_week">N раз в неделю</string>
+    <string name="habit_no_reminders">Нет напоминаний</string>
+    <string name="habit_reminder_time">Время</string>
+    <string name="habit_streak">Серия</string>
+    <string name="habit_days">дней</string>
+    <string name="habit_day">день</string>
+    <string name="habit_days_gen">дня</string>
+    <string name="habit_edit">Редактировать</string>
+    <string name="habit_delete">Удалить</string>
+    <string name="habit_archive">В архив</string>
+    <string name="habit_unarchive">Восстановить</string>
+
+    <!-- Добавление / редактирование привычки -->
+    <string name="add_habit_title">Новая привычка</string>
+    <string name="edit_habit_title">Редактирование</string>
+    <string name="habit_name_label">Название</string>
+    <string name="habit_name_hint">Например: Утренняя зарядка</string>
+    <string name="habit_description_label">Описание</string>
+    <string name="habit_description_hint">Необязательно</string>
+    <string name="habit_icon_label">Иконка</string>
+    <string name="habit_color_label">Цвет</string>
+    <string name="habit_schedule_label">Расписание</string>
+    <string name="habit_reminders_label">Напоминания</string>
+    <string name="habit_add_reminder">Добавить время</string>
+    <string name="habit_remove_reminder">Удалить время</string>
+    <string name="habit_times_per_week">Раз в неделю</string>
+    <string name="habit_save">Сохранить</string>
+    <string name="habit_cancel">Отмена</string>
+    <string name="habit_name_required">Введите название привычки</string>
+    <string name="habit_at_least_one_reminder">Добавьте хотя бы одно время напоминания</string>
+
+    <!-- Детали привычки -->
+    <string name="habit_detail_title">Привычка</string>
+    <string name="habit_detail_history">История выполнения</string>
+    <string name="habit_detail_no_history">Ещё нет отметок о выполнении</string>
+    <string name="habit_detail_current_streak">Текущая серия</string>
+    <string name="habit_detail_best_streak">Лучшая серия</string>
+    <string name="habit_detail_completion_rate">Выполнено за всё время</string>
+
+    <!-- Статистика -->
+    <string name="statistics_title">Статистика</string>
+    <string name="statistics_week">Неделя</string>
+    <string name="statistics_month">Месяц</string>
+    <string name="statistics_completion_rate">Выполнено</string>
+    <string name="statistics_best_streak">Лучшая серия</string>
+    <string name="statistics_perfect_days">Идеальных дней</string>
+    <string name="statistics_heatmap">Календарь прогресса</string>
+    <string name="statistics_no_data">Данных пока нет</string>
+    <string name="statistics_start_tracking">Начните отслеживать привычки, чтобы увидеть статистику</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_appearance">Внешний вид</string>
+    <string name="settings_theme">Тема оформления</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_system">По системе</string>
+    <string name="settings_dynamic_color">Динамические цвета (Material You)</string>
+    <string name="settings_dynamic_color_summary">Подбирать цвета из обоев (Android 12+)</string>
+    <string name="settings_day_start">Время начала дня</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_sound">Звук напоминаний</string>
+    <string name="settings_vibration">Вибрация напоминаний</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Версия 1.0.0</string>
+
+    <!-- Уведомления -->
+    <string name="notification_channel_name">Напоминания о привычках</string>
+    <string name="notification_channel_description">
+        Уведомления, которые напомнят вам выполнить привычку в запланированное время.
+    </string>
+    <string name="notification_channel_group">Привычки</string>
+    <string name="notification_title_format">Время для привычки</string>
+    <string name="notification_action_done">Выполнено</string>
+    <string name="notification_action_snooze">Отложить на 10 мин</string>
+    <string name="notification_snoozed">Отложено на 10 минут</string>
+    <string name="notification_done">Отмечено как выполнённое</string>
+
+    <!-- Разрешения -->
+    <string name="permission_notifications_title">Разрешить уведомления</string>
+    <string name="permission_notifications_message">
+        Чтобы получать напоминания о привычках, разрешите приложению показывать уведомления.
+    </string>
+    <string name="permission_notifications_grant">Включить уведомления</string>
+    <string name="permission_exact_alarm_title">Точные будильники</string>
+    <string name="permission_exact_alarm_message">
+        Для надёжных напоминаний даже в режиме энергосбережения разрешите приложению устанавливать точные будильники.
+    </string>
+    <string name="permission_exact_alarm_grant">Разрешить точные будильники</string>
+    <string name="permission_open_settings">Открыть настройки приложения</string>
+
+    <!-- Виджеты -->
+    <string name="widget_small_title">Прогресс дня</string>
+    <string name="widget_medium_title">Привычки на сегодня</string>
+    <string name="widget_large_title">Неделя и серия</string>
+    <string name="widget_configure">Настроить виджет</string>
+    <string name="widget_updated">Виджет обновлён</string>
+    <string name="widget_habits_selected">привычек выбрано</string>
+
+    <!-- Диалоги -->
+    <string name="dialog_delete_title">Удалить привычку?</string>
+    <string name="dialog_delete_message">
+        Все данные о привычке и история выполнения будут удалены безвозвратно.
+    </string>
+    <string name="dialog_delete">Удалить</string>
+    <string name="dialog_archive_title">Переместить в архив?</string>
+    <string name="dialog_archive_message">
+        Привычка скроется из основного списка, но история сохранится.
+    </string>
+    <string name="dialog_archive">В архив</string>
+
+    <!-- Общее -->
+    <string name="ok">ОК</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="delete">Удалить</string>
+    <string name="monday">Пн</string>
+    <string name="tuesday">Вт</string>
+    <string name="wednesday">Ср</string>
+    <string name="thursday">Чт</string>
+    <string name="friday">Пт</string>
+    <string name="saturday">Сб</string>
+    <string name="sunday">Вс</string>
+    <string name="jan">Янв</string>
+    <string name="feb">Фев</string>
+    <string name="mar">Мар</string>
+    <string name="apr">Апр</string>
+    <string name="may">Май</string>
+    <string name="jun">Июн</string>
+    <string name="jul">Июл</string>
+    <string name="aug">Авг</string>
+    <string name="sen">Сен</string>
+    <string name="oct">Окт</string>
+    <string name="nov">Ноя</string>
+    <string name="dec">Дек</string>
+
+</resources>
