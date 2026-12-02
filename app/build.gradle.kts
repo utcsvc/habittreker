@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
-    id("com.google.dagger.hilt.android") version "2.51"
+    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -68,9 +68,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
 
-    implementation(libs.dagger.hilt.android)
-    implementation(libs.javax.inject)
-    kapt(libs.dagger.hilt.compiler)
+    implementation("com.google.dagger:hilt-android:2.51")
+    implementation("javax.inject:javax.inject:1")
+    kapt("com.google.dagger:hilt-android-compiler:2.51")
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
