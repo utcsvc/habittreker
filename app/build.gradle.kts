@@ -80,7 +80,6 @@ dependencies {
 
     implementation(libs.glance.core)
     implementation(libs.glance.appwidget)
-    implementation(libs.glance.material)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 
