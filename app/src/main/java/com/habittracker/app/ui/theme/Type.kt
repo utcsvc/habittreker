@@ -1,10 +1,10 @@
 package com.habittracker.app.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.material3.TextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.FontWeight
-import androidx.compose.ui.text.FontFamily
 
 // Типографика: крупная, минималистичная, «дорогая».
 // Рекомендуемый шрифт: Google Fonts — Inter (https://fonts.google.com/specimen/Inter)
@@ -15,25 +15,25 @@ val AppTypography = Typography(
         fontFamily = FontFamily.Default,
         fontSize = 40.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = -0.2.sp
+        letterSpacing = (-0.2).sp
     ),
     displayMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontSize = 36.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = -0.2.sp
+        letterSpacing = (-0.2).sp
     ),
     headlineLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontSize = 32.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = -0.1.sp
+        letterSpacing = (-0.1).sp
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontSize = 28.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = -0.1.sp
+        letterSpacing = (-0.1).sp
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.Default,

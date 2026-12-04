@@ -2,7 +2,6 @@ package com.habittracker.app.data.local.database.typeconverters
 
 import androidx.room.TypeConverter
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.Date
 
 object Converters {
@@ -18,10 +17,4 @@ object Converters {
 
     @TypeConverter
     fun localDateToString(date: LocalDate?): String? = date?.toString()
-
-    @TypeConverter
-    fun fromDayOfWeekMask(value: Int?): Int? = value
-
-    @TypeConverter
-    fun dayOfWeekMaskToInt(value: Int?): Int? = value
 }

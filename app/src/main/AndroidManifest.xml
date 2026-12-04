@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Разрешения уведомлений и точных будильников -->
+    <!-- Уведомления и точные будильники -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -16,7 +16,6 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.HabitTracker"
-        android:windowSoftInputMode="adjustResize"
         tools:targetApi="31">
 
         <activity
@@ -31,12 +30,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Приёмник уведомлений о срабатывании напоминания -->
+        <!-- Кнопки «Выполнено» и «Отложить» в уведомлениях -->
         <receiver
             android:name=".ui.notifications.NotificationReceiver"
-            android:exported="true" />
+            android:exported="false" />
 
-        <!-- Восстановление будильников после перезагрузки -->
+        <!-- Восстановление напоминаний после перезагрузки -->
         <receiver
             android:name=".ui.notifications.BootReceiver"
             android:exported="true">

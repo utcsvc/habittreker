@@ -1,7 +1,8 @@
 package com.habittracker.app.ui.screens.today
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,58 +10,55 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextStyle
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import com.habittracker.app.R
 import com.habittracker.app.domain.model.Habit
-import com.habittracker.app.domain.model.ScheduleType
-import com.habittracker.app.ui.components.BrandButton
 import com.habittracker.app.ui.components.HabitCard
-import com.habittracker.app.ui.components.HabitChip
+import com.habittracker.app.ui.components.parseColorOr
 import com.habittracker.app.ui.navigation.Screen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.util.Calendar
+import kotlin.math.roundToInt
 
 @Composable
 fun TodayScreen(
-    navController: androidx.navigation.compose.NavHostController,
-    viewModel: TodayViewModel = hiltViewModel()
+    navController: androidx.navigation.NavHostController,
+    viewModel: TodayViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
     LaunchedEffect(Unit) {
         viewModel.load()
     }
 
-    val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-        in 5 until 12 -> "Доброе утро"
-        in 12 until 18 -> "Добрый день"
-        else -> "Добрый вечер"
-    }
+    val greeting = stringResource(
+        when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+            in 5 until 12 -> R.string.today_greeting
+            in 12 until 18 -> R.string.today_good_afternoon
+            else -> R.string.today_good_evening
+        }
+    )
 
     val doneCount = viewModel.habits.count { viewModel.isCompleted(it.id) }
     val total = viewModel.habits.size
@@ -82,7 +80,7 @@ fun TodayScreen(
             ) {
                 Text(
                     text = "+",
-                    style = TextStyle(fontSize = 28.sp, fontWeight = androidx.compose.ui.unit.FontWeight.Bold),
+                    style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             }
@@ -96,27 +94,27 @@ fun TodayScreen(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Что планируете сделать прямо сейчас?",
+                text = stringResource(R.string.today_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Кольцо прогресса дня
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                DonutProgress(progress = progress, size = 72.dp)
+                DonutProgress(progress = progress, diameter = 72.dp)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "$doneCount из $total",
+                        text = stringResource(R.string.today_done_of, doneCount, total),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "выполнено сегодня",
+                        text = stringResource(R.string.today_completed_today),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -127,41 +125,49 @@ fun TodayScreen(
 
             if (viewModel.habits.isNotEmpty()) {
                 Text(
-                    text = "Сегодня",
+                    text = stringResource(R.string.nav_today),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            if (viewModel.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            } else if (viewModel.habits.isEmpty()) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = "Привычек на сегодня нет",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            when {
+                viewModel.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(
-                        items = viewModel.habits,
-                        key = { it.id }
-                    ) { habit ->
-                        HabitRowToday(
-                            habit = habit,
-                            date = todayStartMillis(),
-                            completed = viewModel.isCompleted(habit.id),
-                            onToggle = { viewModel.toggle(habit, todayStartMillis()) },
-                            onClick = { navController.navigate("habit_detail/${habit.id}") }
+
+                viewModel.habits.isEmpty() -> {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.today_no_habits_short),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+
+                else -> {
+                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                        items(
+                            items = viewModel.habits,
+                            key = { it.id }
+                        ) { habit ->
+                            HabitRowToday(
+                                habit = habit,
+                                completed = viewModel.isCompleted(habit.id),
+                                onToggle = { viewModel.toggle(habit, todayStartMillis()) },
+                                onClick = { navController.navigate("habit_detail/${habit.id}") }
+                            )
+                        }
                     }
                 }
             }
@@ -172,52 +178,45 @@ fun TodayScreen(
 @Composable
 fun HabitRowToday(
     habit: Habit,
-    date: Long,
     completed: Boolean,
     onToggle: () -> Unit,
     onClick: () -> Unit
 ) {
-    val color = try {
-        Color.parseColor(habit.color)
-    } catch (e: Exception) {
-        MaterialTheme.colorScheme.primary
-    }
+    val color = parseColorOr(habit.color, MaterialTheme.colorScheme.primary)
     HabitCard(
         title = habit.name,
-        subtitle = if (habit.description.isNullOrBlank()) null else habit.description,
-        iconCode = "drop",
+        subtitle = habit.description?.takeIf { it.isNotBlank() },
+        iconCode = habit.iconCode,
         iconColor = habit.color,
+        onClick = onClick,
         trailing = {
             Checkbox(
                 checked = completed,
-                onChecked = { onToggle() },
+                onCheckedChange = { onToggle() },
                 colors = CheckboxDefaults.colors(
-                    checkedColor = if (color != Color.Unspecified) color else MaterialTheme.colorScheme.primary,
+                    checkedColor = color,
                     uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
+        }
     )
 }
 
 @Composable
-fun DonutProgress(progress: Float, size: Dp) {
+fun DonutProgress(progress: Float, diameter: Dp) {
     val strokeWidth = 8.dp
     Box(
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(diameter),
         contentAlignment = Alignment.Center
     ) {
-        CanvasDonut(progress = progress, size = size, strokeWidth = strokeWidth)
+        CanvasDonut(progress = progress, diameter = diameter, strokeWidth = strokeWidth)
         Text(
             text = "${(progress * 100).roundToInt()}%",
             style = TextStyle(
                 fontSize = 14.sp,
-                fontWeight = androidx.compose.ui.unit.FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -225,44 +224,37 @@ fun DonutProgress(progress: Float, size: Dp) {
 @Composable
 private fun CanvasDonut(
     progress: Float,
-    size: Dp,
+    diameter: Dp,
     strokeWidth: Dp
 ) {
-    androidx.compose.foundation.Canvas(
-        modifier = Modifier.size(size),
-        onDraw = {
-            val center = size.center
-            val radius = (size.minDimension / 2 - strokeWidth.toPx() / 2)
-            val trackColor = MaterialTheme.colorScheme.outline
-            val progressColor = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.outline
+    val progressColor = MaterialTheme.colorScheme.primary
+    Canvas(modifier = Modifier.size(diameter)) {
+        val radius = size.minDimension / 2 - strokeWidth.toPx() / 2
 
-            drawArc(
-                color = trackColor,
-                startAngle = 270f,
-                sweepAngle = 360f,
-                center = center,
-                radius = radius,
-                style = androidx.compose.ui.draw.Stroke(width = strokeWidth.toPx()),
-                useCenter = false
-            )
-            drawArc(
-                color = progressColor,
-                startAngle = 270f,
-                sweepAngle = 360f * progress.coerceIn(0f, 1f),
-                center = center,
-                radius = radius,
-                style = androidx.compose.ui.draw.Stroke(width = strokeWidth.toPx()),
-                useCenter = false
-            )
-        }
-    )
-}
-
-private fun todayStartMillis(): Long {
-    val calendar = Calendar.getInstance()
-    calendar.set(Calendar.HOUR_OF_DAY, 0)
-    calendar.set(Calendar.MINUTE, 0)
-    calendar.set(Calendar.SECOND, 0)
-    calendar.set(Calendar.MILLISECOND, 0)
-    return calendar.timeInMillis
+        drawArc(
+            color = trackColor,
+            startAngle = 270f,
+            sweepAngle = 360f,
+            topLeft = androidx.compose.ui.geometry.Offset(
+                size.width / 2 - radius,
+                size.height / 2 - radius
+            ),
+            size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2),
+            useCenter = false,
+            style = Stroke(width = strokeWidth.toPx())
+        )
+        drawArc(
+            color = progressColor,
+            startAngle = 270f,
+            sweepAngle = 360f * progress.coerceIn(0f, 1f),
+            topLeft = androidx.compose.ui.geometry.Offset(
+                size.width / 2 - radius,
+                size.height / 2 - radius
+            ),
+            size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2),
+            useCenter = false,
+            style = Stroke(width = strokeWidth.toPx())
+        )
+    }
 }

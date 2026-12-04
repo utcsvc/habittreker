@@ -1,75 +1,88 @@
 package com.habittracker.app.ui.screens.onboarding
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.text.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.habittracker.app.ui.navigation.Screen
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.habittracker.app.R
 
 @Composable
 fun OnboardingScreen(
-    navController: androidx.navigation.compose.NavHostController,
     onFinish: () -> Unit
 ) {
-    val page by remember { mutableStateOf(0) }
+    var page by remember { mutableIntStateOf(0) }
 
     val pages = listOf(
         Page(
-            title = "Добро пожаловать",
-            body = "Отслеживайте свои привычки, стройте серии дней и становитесь лучше каждый день."
+            title = stringResource(R.string.onboarding_1_title),
+            body = stringResource(R.string.onboarding_1_description)
         ),
         Page(
-            title = "Напоминания",
-            body = "Настройте удобное время для каждой привычки — приложение напомнит, даже если экран заблокирован."
+            title = stringResource(R.string.onboarding_2_title),
+            body = stringResource(R.string.onboarding_2_description)
         ),
         Page(
-            title = "Статистика и виджеты",
-            body = "Следите за прогрессом на календаре-тепловой карте и добавляйте стильные виджеты на рабочий стол."
+            title = stringResource(R.string.onboarding_3_title),
+            body = stringResource(R.string.onboarding_3_description)
         )
     )
 
     Scaffold(
         topBar = {
             TopAppBar(
+                title = {},
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                actions = {
+                    TextButton(onClick = onFinish) {
+                        Text(text = stringResource(R.string.onboarding_skip))
+                    }
+                }
             )
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = pages[page].title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = pages[page].title,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = pages[page].body,
                 style = MaterialTheme.typography.bodyLarge,
@@ -78,45 +91,42 @@ fun OnboardingScreen(
             )
             Spacer(modifier = Modifier.height(40.dp))
 
-            // Индикатор страниц
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                repeat(3) { i ->
+            Row(horizontalArrangement = Arrangement.Center) {
+                repeat(pages.size) { i ->
                     Box(
                         modifier = Modifier
                             .size(8.dp)
                             .background(
-                                if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                shape = MaterialTheme.shapes.circle
+                                if (i == page) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                shape = CircleShape
                             )
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 if (page > 0) {
-                    androidx.compose.material3.TextButton(onClick = { page = page - 1 }) {
-                        Text(text = "Назад")
-                    }
-                }
-                androidx.compose.material3.TextButton(onClick = { page = page + 1 }) {
-                    Text(text = if (page == 2) "Готово" else "Далее")
-                }
-                if (page == 2) {
-                    androidx.compose.material3.TextButton(onClick = onFinish) {
-                        Text(text = "Начать")
+                    TextButton(onClick = { page-- }) {
+                        Text(text = stringResource(R.string.onboarding_back))
                     }
                 } else {
-                    androidx.compose.material3.TextButton(onClick = onFinish) {
-                        Text(text = "Пропустить")
+                    Spacer(modifier = Modifier.width(1.dp))
+                }
+
+                if (page < pages.lastIndex) {
+                    Button(onClick = { page++ }) {
+                        Text(text = stringResource(R.string.onboarding_next))
+                    }
+                } else {
+                    Button(onClick = onFinish) {
+                        Text(text = stringResource(R.string.onboarding_finish))
                     }
                 }
             }

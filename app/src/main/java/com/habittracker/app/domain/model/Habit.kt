@@ -52,5 +52,6 @@ data class Settings(
     val dayStartMinute: Int = 0,
     val soundEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
-    val onboardingCompleted: Boolean = false
+    val onboardingCompleted: Boolean = false,
+    val widgetPendingOnly: Boolean = false
 )

@@ -1,14 +1,15 @@
 package com.habittracker.app.ui.screens.statistics
 
-import androidx.hilt.lifecycle.HiltViewModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.habittracker.app.data.repository.HabitRepository
-import com.habittracker.app.domain.model.Habit
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
-import kotlin.math.round
 
 @HiltViewModel
 class StatisticsViewModel @Inject constructor(
@@ -32,16 +33,16 @@ class StatisticsViewModel @Inject constructor(
         isLoading = true
         viewModelScope.launch {
             val habits = repository.getActiveHabits()
-            val now = Calendar.getInstance()
-            val todayStart = now.timeInMillis - (now.timeInMillis % (24 * 60 * 60 * 1000))
+            val todayStart = startOfToday()
+            val dayMs = 24L * 60 * 60 * 1000
 
             // Неделя
-            val weekFrom = todayStart - 6 * 24 * 60 * 60 * 1000
-            val weekCompletions = repository.getCompletionsBetween(weekFrom, todayStart + 24 * 60 * 60 * 1000 - 1)
+            val weekFrom = todayStart - 6 * dayMs
+            val weekCompletions = repository.getCompletionsBetween(weekFrom, todayStart + dayMs - 1)
             var dueWeek = 0
             var doneWeek = 0
             for (i in 0..6) {
-                val day = weekFrom + i * 24 * 60 * 60 * 1000
+                val day = weekFrom + i * dayMs
                 val cal = Calendar.getInstance(); cal.timeInMillis = day
                 val dow = ((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7)
                 for (h in habits) {
@@ -52,18 +53,18 @@ class StatisticsViewModel @Inject constructor(
                     }
                     if (due) {
                         dueWeek++
-                        if (weekCompletions.any { it.habitId == h.id && it.date == day }) doneWeek++
+                        if (weekCompletions.any { it.habitId == h.id && it.date == day && it.completed }) doneWeek++
                     }
                 }
             }
             weekPercent = if (dueWeek == 0) 0f else (doneWeek * 100 / dueWeek).toFloat()
 
             // Месяц
-            val monthFrom = todayStart - 29 * 24 * 60 * 60 * 1000
-            val monthCompletions = repository.getCompletionsBetween(monthFrom, todayStart + 24 * 60 * 60 * 1000 - 1)
+            val monthFrom = todayStart - 29 * dayMs
+            val monthCompletions = repository.getCompletionsBetween(monthFrom, todayStart + dayMs - 1)
             var dueMonth = 0; var doneMonth = 0
             for (i in 0..29) {
-                val day = monthFrom + i * 24 * 60 * 60 * 1000
+                val day = monthFrom + i * dayMs
                 val cal = Calendar.getInstance(); cal.timeInMillis = day
                 val dow = ((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7)
                 for (h in habits) {
@@ -74,7 +75,7 @@ class StatisticsViewModel @Inject constructor(
                     }
                     if (due) {
                         dueMonth++
-                        if (monthCompletions.any { it.habitId == h.id && it.date == day }) doneMonth++
+                        if (monthCompletions.any { it.habitId == h.id && it.date == day && it.completed }) doneMonth++
                     }
                 }
             }
@@ -82,9 +83,9 @@ class StatisticsViewModel @Inject constructor(
 
             // Тепловая карта (последние 180 дней)
             val map = mutableMapOf<Long, Float>()
-            val all = repository.getCompletionsBetween(todayStart - 179 * 24 * 60 * 60 * 1000, todayStart + 24 * 60 * 60 * 1000 - 1)
+            val all = repository.getCompletionsBetween(todayStart - 179 * dayMs, todayStart + dayMs - 1)
             for (i in 0..179) {
-                val day = todayStart - (179 - i) * 24 * 60 * 60 * 1000
+                val day = todayStart - (179 - i) * dayMs
                 val cal = Calendar.getInstance(); cal.timeInMillis = day
                 val dow = ((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7)
                 var due = 0; var done = 0
@@ -94,7 +95,7 @@ class StatisticsViewModel @Inject constructor(
                         com.habittracker.app.domain.model.ScheduleType.WEEKLY -> (h.daysMask shr dow) and 1 == 1
                         com.habittracker.app.domain.model.ScheduleType.N_TIMES -> true
                     }
-                    if (d) { due++; if (all.any { it.habitId == h.id && it.date == day }) done++ }
+                    if (d) { due++; if (all.any { it.habitId == h.id && it.date == day && it.completed }) done++ }
                 }
                 map[day] = if (due == 0) 0f else done / due.toFloat()
             }
@@ -102,20 +103,24 @@ class StatisticsViewModel @Inject constructor(
 
             // Серии и идеальные дни
             var best = 0
-            var perfect = 0
             for (h in habits) {
-                val dates = repository.getCompletedDates(h.id).sortedDescending()
-                var streak = 0; var expected = todayStart
-                for (d in dates) {
-                    if (d == expected) { streak++; expected -= 24 * 60 * 60 * 1000 }
-                    else if (d < expected) break
+                val dates = repository.getCompletedDates(h.id).sorted().distinct()
+                if (dates.isEmpty()) continue
+                var streak = 1
+                var habitBest = 1
+                for (i in 1 until dates.size) {
+                    if (dates[i] - dates[i - 1] == dayMs) {
+                        streak++
+                        habitBest = maxOf(habitBest, streak)
+                    } else {
+                        streak = 1
+                    }
                 }
-                best = maxOf(best, streak)
-                // идеальный день: все привычки этого дня выполнены
+                best = maxOf(best, habitBest)
             }
             bestStreak = best
-            perfectDays = (0..6).count { i ->
-                val day = todayStart - i * 24 * 60 * 60 * 1000
+            perfectDays = if (habits.isEmpty()) 0 else (0..6).count { i ->
+                val day = todayStart - i * dayMs
                 val cal = Calendar.getInstance(); cal.timeInMillis = day
                 val dow = ((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7)
                 habits.all { h ->
@@ -124,11 +129,20 @@ class StatisticsViewModel @Inject constructor(
                         com.habittracker.app.domain.model.ScheduleType.WEEKLY -> (h.daysMask shr dow) and 1 == 1
                         com.habittracker.app.domain.model.ScheduleType.N_TIMES -> true
                     }
-                    !due || monthCompletions.any { it.habitId == h.id && it.date == day }
+                    !due || monthCompletions.any { it.habitId == h.id && it.date == day && it.completed }
                 }
             }
 
             isLoading = false
         }
+    }
+
+    private fun startOfToday(): Long {
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
     }
 }

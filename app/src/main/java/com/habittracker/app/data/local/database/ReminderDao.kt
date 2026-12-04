@@ -7,7 +7,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.habittracker.app.data.local.database.entity.ReminderTimeEntity
-import kotlin.coroutines.suspendFunction
 
 @Dao
 interface ReminderDao {

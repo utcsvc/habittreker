@@ -8,7 +8,7 @@ interface HabitRepository {
     suspend fun getActiveHabits(): List<Habit>
     suspend fun getArchivedHabits(): List<Habit>
     suspend fun getHabitWithReminders(id: Long): Habit?
-    suspend fun addHabit(habit: Habit, reminders: List<ReminderTime>)
+    suspend fun addHabit(habit: Habit, reminders: List<ReminderTime>): Long
     suspend fun updateHabit(habit: Habit, reminders: List<ReminderTime>)
     suspend fun deleteHabit(id: Long)
     suspend fun archiveHabit(id: Long, archived: Boolean)

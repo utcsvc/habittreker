@@ -70,5 +70,4 @@ val DarkHabitColorScheme = darkColorScheme(
 object AppDimens {
     val cardRadius = 24.dp
     val widgetRadius = 28.dp
-    private constructor()
 }

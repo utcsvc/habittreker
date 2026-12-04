@@ -1,7 +1,8 @@
 package com.habittracker.app.ui.screens.statistics
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,89 +10,95 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonGroup
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import com.habittracker.app.R
 import com.habittracker.app.ui.components.StatCard
-import com.habittracker.app.ui.navigation.Screen
+import java.util.Calendar
+import kotlin.math.roundToInt
 
 @Composable
 fun StatisticsScreen(
-    navController: androidx.navigation.compose.NavHostController,
-    viewModel: StatisticsViewModel = hiltViewModel()
+    navController: androidx.navigation.NavHostController,
+    viewModel: StatisticsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
-    var period by remember { mutableStateOf(0) } // 0=неделя, 1=месяц
+    LaunchedEffect(Unit) { viewModel.load() }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = "Статистика", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(text = stringResource(R.string.statistics_title), style = MaterialTheme.typography.titleLarge) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
-                ),
-                navigationIcon = {
-                    androidx.compose.material3.IconButton(onClick = { navController.popBackStack() }) {
-                        androidx.compose.material3.Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Default.ArrowBack,
-                            contentDescription = "Назад"
-                        )
-                    }
-                }
+                )
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
             Text(
-                text = "Ваш прогресс",
+                text = stringResource(R.string.statistics_progress_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SegmentedButtonGroup(
-                selected = period,
-                onSelectedChange = { period = it },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                SegmentedButton(value = 0, icon = { Text(text = "Неделя") })
-                SegmentedButton(value = 1, icon = { Text(text = "Месяц") })
-            }
             Spacer(modifier = Modifier.height(20.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                StatCard(title = "Выполнено за неделю", value = "${viewModel.weekPercent.roundToInt()}%", subtitle = "средний охват привычек")
-                StatCard(title = "Выполнено за месяц", value = "${viewModel.monthPercent.roundToInt()}%", subtitle = "общий процент")
+                StatCard(
+                    title = stringResource(R.string.statistics_week_title),
+                    value = "${viewModel.weekPercent.roundToInt()}%",
+                    subtitle = stringResource(R.string.statistics_week_subtitle),
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    title = stringResource(R.string.statistics_month_title),
+                    value = "${viewModel.monthPercent.roundToInt()}%",
+                    subtitle = stringResource(R.string.statistics_month_subtitle),
+                    modifier = Modifier.weight(1f)
+                )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                StatCard(title = "Лучшая серия", value = viewModel.bestStreak.toString(), subtitle = "дней подряд")
-                StatCard(title = "Идеальных дней", value = viewModel.perfectDays.toString(), subtitle = "все привычки дня")
+                StatCard(
+                    title = stringResource(R.string.statistics_best_streak),
+                    value = viewModel.bestStreak.toString(),
+                    subtitle = stringResource(R.string.statistics_streak_subtitle),
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    title = stringResource(R.string.statistics_perfect_days),
+                    value = viewModel.perfectDays.toString(),
+                    subtitle = stringResource(R.string.statistics_perfect_week_subtitle),
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Тепловая карта (последние 6 месяцев)",
+                text = stringResource(R.string.statistics_heatmap_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -99,13 +106,16 @@ fun StatisticsScreen(
 
             HeatmapCalendar(days = viewModel.heatmap)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = if (viewModel.heatmap.isEmpty()) "Нет данных" else "Каждый квадрат — один день",
+                    text = stringResource(
+                        if (viewModel.heatmap.isEmpty()) R.string.statistics_heatmap_empty
+                        else R.string.statistics_heatmap_hint
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -116,13 +126,11 @@ fun StatisticsScreen(
 
 @Composable
 fun HeatmapCalendar(days: Map<Long, Float>) {
-    val cellSize = 10.dp
+    val cellSize = 8.dp
     val spacing = 2.dp
-    val now = java.util.Calendar.getInstance()
-    val todayStart = now.timeInMillis - (now.timeInMillis % (24 * 60 * 60 * 1000))
+    val todayStart = calendarTodayStart()
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        // 6 строк по ~30 дней
         repeat(6) { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -130,7 +138,7 @@ fun HeatmapCalendar(days: Map<Long, Float>) {
             ) {
                 repeat(30) { col ->
                     val index = row * 30 + col
-                    val day = todayStart - (179 - index) * 24 * 60 * 60 * 1000
+                    val day = todayStart - (179 - index) * 24 * 60 * 60 * 1000L
                     val ratio = days[day] ?: 0f
                     val color = when {
                         ratio == 0f -> MaterialTheme.colorScheme.surfaceVariant
@@ -141,11 +149,20 @@ fun HeatmapCalendar(days: Map<Long, Float>) {
                     Box(
                         modifier = Modifier
                             .size(cellSize)
-                            .background(color, shape = androidx.compose.material3.MaterialTheme.shapes.small)
+                            .background(color, shape = RoundedCornerShape(2.dp))
                     )
                 }
             }
             Spacer(modifier = Modifier.height(spacing))
         }
     }
+}
+
+private fun calendarTodayStart(): Long {
+    val calendar = Calendar.getInstance()
+    calendar.set(Calendar.HOUR_OF_DAY, 0)
+    calendar.set(Calendar.MINUTE, 0)
+    calendar.set(Calendar.SECOND, 0)
+    calendar.set(Calendar.MILLISECOND, 0)
+    return calendar.timeInMillis
 }

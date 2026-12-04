@@ -34,7 +34,7 @@
     <string name="today_progress">Прогресс дня</string>
     <string name="today_completed">выполнено</string>
     <string name="today_of">из</string>
-    <string name="today_mark_done">Отметить выполнённым</string>
+    <string name="today_mark_done">Отметить выполненным</string>
     <string name="today_mark_undone">Снять отметку</string>
 
     <!-- Список привычек -->
@@ -76,6 +76,8 @@
     <string name="habit_cancel">Отмена</string>
     <string name="habit_name_required">Введите название привычки</string>
     <string name="habit_at_least_one_reminder">Добавьте хотя бы одно время напоминания</string>
+    <string name="habit_weekdays_required">Выберите хотя бы один день недели</string>
+    <string name="habit_times_per_week_hint">1–7</string>
 
     <!-- Детали привычки -->
     <string name="habit_detail_title">Привычка</string>
@@ -120,9 +122,9 @@
     <string name="notification_channel_group">Привычки</string>
     <string name="notification_title_format">Время для привычки</string>
     <string name="notification_action_done">Выполнено</string>
-    <string name="notification_action_snooze">Отложить на 10 мин</string>
+    <string name="notification_action_snooze">Отложить на 10 минут</string>
     <string name="notification_snoozed">Отложено на 10 минут</string>
-    <string name="notification_done">Отмечено как выполнённое</string>
+    <string name="notification_done">Отмечено как выполненное</string>
 
     <!-- Разрешения -->
     <string name="permission_notifications_title">Разрешить уведомления</string>
@@ -181,5 +183,94 @@
     <string name="oct">Окт</string>
     <string name="nov">Ноя</string>
     <string name="dec">Дек</string>
+
+    <!-- Навигация и общие действия -->
+    <string name="back">Назад</string>
+    <string name="continue_action">Продолжить</string>
+    <string name="enable">Включить</string>
+    <string name="allow">Разрешить</string>
+    <string name="create_habit">Создать привычку</string>
+    <string name="nav_onboarding">Онбординг</string>
+
+    <!-- Выбор времени -->
+    <string name="time_picker_title">Выберите время</string>
+
+    <!-- Расписание -->
+    <string name="schedule_weekdays">Дни недели</string>
+    <string name="schedule_n_times_short">N раз/нед.</string>
+
+    <!-- Форма привычки -->
+    <string name="habit_name_label_full">Название привычки</string>
+    <string name="habit_description_label_full">Описание (необязательно)</string>
+    <string name="habit_times_per_week_label">Раз в неделю:</string>
+
+    <!-- Детали привычки -->
+    <string name="habit_streak_days">серия дней</string>
+    <string name="habit_best_streak_label">лучшая серия</string>
+    <string name="habit_reminders_format">Напоминания: %1$s</string>
+    <string name="habit_completed">Выполнено</string>
+    <string name="habit_not_completed">Не выполнено</string>
+    <string name="habit_return">Вернуть</string>
+
+    <!-- Список привычек -->
+    <string name="habits_tab_active">Активные</string>
+    <string name="habits_tab_archive">Архив</string>
+    <string name="habits_no_active">Нет активных привычек</string>
+    <string name="habits_archive_empty">Архив пуст</string>
+
+    <!-- Сегодня -->
+    <string name="today_done_of">%1$d из %2$d</string>
+    <string name="today_completed_today">выполнено сегодня</string>
+    <string name="today_no_habits_short">Привычек на сегодня нет</string>
+
+    <!-- Статистика (расширение) -->
+    <string name="statistics_progress_title">Ваш прогресс</string>
+    <string name="statistics_week_title">За неделю</string>
+    <string name="statistics_week_subtitle">средний охват</string>
+    <string name="statistics_month_title">За месяц</string>
+    <string name="statistics_month_subtitle">общий процент</string>
+    <string name="statistics_streak_subtitle">дней подряд</string>
+    <string name="statistics_perfect_week_subtitle">за неделю</string>
+    <string name="statistics_heatmap_title">Тепловая карта (последние 6 месяцев)</string>
+    <string name="statistics_heatmap_empty">Нет данных</string>
+    <string name="statistics_heatmap_hint">Каждый квадрат — один день</string>
+
+    <!-- Настройки (расширение) -->
+    <string name="settings_widgets">Виджеты</string>
+    <string name="settings_configure_widgets">Настроить виджеты</string>
+
+    <!-- Экран настроек виджетов -->
+    <string name="widget_settings_hint">Добавьте виджет на рабочий стол: удерживайте пустую область → «Виджеты» → «Трекер привычек».</string>
+    <string name="widget_small_card_title">Прогресс дня · 2×2</string>
+    <string name="widget_small_card_description">Крупный процент выполнения и полоса прогресса за сегодня.</string>
+    <string name="widget_medium_card_title">Привычки на сегодня · 4×2</string>
+    <string name="widget_medium_card_description">Список привычек с быстрыми кнопками отметки выполнения.</string>
+    <string name="widget_large_card_title">Неделя и серия · 4×4</string>
+    <string name="widget_large_card_description">Лучшая серия, дни недели и ближайшее напоминание.</string>
+    <string name="widget_pending_only_title">Скрывать выполненные</string>
+    <string name="widget_pending_only_description">В виджете со списком останутся только невыполненные на сегодня привычки.</string>
+    <string name="widget_refresh">Обновить виджеты</string>
+
+    <!-- Экран разрешений -->
+    <string name="permission_title">Разрешения</string>
+    <string name="permission_reliable_title">Для надёжной работы напоминаний</string>
+    <string name="permission_reliable_body">Разрешите приложению показывать уведомления о привычках и устанавливать точные будильники, чтобы напоминания срабатывали даже в режиме энергосбережения и после перезагрузки телефона.</string>
+    <string name="permission_notifications_denied">Уведомления: не разрешены</string>
+    <string name="permission_exact_alarm_denied">Точные будильники: не разрешены</string>
+    <string name="permission_allow">Разрешить</string>
+
+    <!-- Онбординг -->
+    <string name="onboarding_back">Назад</string>
+
+    <!-- Виджеты (тексты) -->
+    <string name="widget_done_of">%1$d из %2$d</string>
+    <string name="widget_completed_today">выполнено сегодня</string>
+    <string name="widget_open_app">Открыть приложение</string>
+    <string name="widget_habits_today">Привычки на сегодня</string>
+    <string name="widget_no_habits">На сегодня привычек нет</string>
+    <string name="widget_best_streak_days">дней лучшая серия</string>
+    <string name="widget_next_reminder">Ближайшее напоминание</string>
+    <string name="widget_active_reminders">%1$d активных напоминаний</string>
+    <string name="widget_tomorrow">%1$s завтра</string>
 
 </resources>

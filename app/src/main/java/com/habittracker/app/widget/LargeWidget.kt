@@ -1,112 +1,235 @@
 package com.habittracker.app.widget
 
 import android.content.Context
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.Button
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.actionCallback
-import androidx.glance.widget.Box
-import androidx.glance.widget.Button
-import androidx.glance.widget.Column
-import androidx.glance.widget.Row
-import androidx.glance.widget.Spacer
-import androidx.glance.widget.Text
-import androidx.glance.widget.*
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import com.habittracker.app.R
 import com.habittracker.app.data.local.database.AppDatabase
+import com.habittracker.app.domain.model.ScheduleType
+import com.habittracker.app.ui.MainActivity
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import androidx.glance.widget.Color
-import java.text.SimpleDateFormat
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.Locale
-import kotlin.math.max
 
 class LargeWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: Int) = @Composable {
-        val today = System.currentTimeMillis() - (System.currentTimeMillis() % (24 * 60 * 60 * 1000))
-        val db = AppDatabase.getDatabase(context)
-        val stats = runBlocking(Dispatchers.IO) {
-            val habits = db.habitDao().getActiveHabits()
-            var best = 0
-            for (h in habits) {
-                val dates = db.completionDao().getCompletedDates(h.id).sortedDescending()
-                var streak = 0
-                var expected = today
-                for (d in dates) {
-                    if (d == expected) {
-                        streak++
-                        expected -= 24 * 60 * 60 * 1000
-                    } else if (d < expected) break
-                }
-                best = max(best, streak)
-            }
-            val reminders = habits.flatMap { db.reminderDao().getByHabit(it.id) }.filter { it.enabled }
-            var nextTime: Long? = null
-            var nextMillis: Long = Long.MAX_VALUE
-            for (r in reminders) {
-                val c = Calendar.getInstance(); c.timeInMillis = today
-                c.set(Calendar.HOUR_OF_DAY, r.hour); c.set(Calendar.MINUTE, r.minute)
-                if (c.timeInMillis <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1)
-                if (c.timeInMillis < nextMillis) {
-                    nextMillis = c.timeInMillis
-                    nextTime = c.timeInMillis
-                }
-            }
-            Triple(best, nextTime, reminders.size)
-        }
-        val (bestStreak, nextReminderMillis, reminderCount) = stats
 
-        Column(
-            modifier = androidx.glance.widget.modifier.fillMaxSize()
-                .padding(16.dp)
-                .background(Color(red = 250, green = 250, blue = 249))
-        ) {
-            Row {
-                Text(text = "Неделя и серия", fontSize = 16.sp)
-                Spacer(modifier = androidx.glance.widget.modifier.weight(1f))
-                Text(text = "Лучшая серия: $bestStreak дн", fontSize = 14.sp)
-            }
-            Spacer(modifier = androidx.glance.widget.modifier.height(16.dp))
-            Row {
-                val names = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
-                val cal = Calendar.getInstance(); cal.timeInMillis = today
-                val startDow = cal.get(Calendar.DAY_OF_WEEK)
-                val mondayIndex = ((startDow + 5) % 7)
-                repeat(7) { i ->
-                    val dayIndex = (mondayIndex + i) % 7
-                    Box(
-                        modifier = androidx.glance.widget.modifier.size(30.dp)
-                            .background(Color(red = 230, green = 230, blue = 228))
-                    ) {
-                        Text(text = names[dayIndex], fontSize = 10.sp)
-                    }
-                    if (i < 6) Spacer(modifier = androidx.glance.widget.modifier.width(6.dp))
-                }
-            }
-            Spacer(modifier = androidx.glance.widget.modifier.height(16.dp))
-            Row {
-                Text(text = "Ближайшее напоминание:", fontSize = 12.sp)
-                Spacer(modifier = androidx.glance.widget.modifier.width(8.dp))
-                Text(
-                    text = nextReminderMillis?.let {
-                        val c = Calendar.getInstance(); c.timeInMillis = it
-                        SimpleDateFormat("HH:mm", Locale.getDefault()).format(c.time)
-                    } ?: "—",
-                    fontSize = 14.sp
-                )
-                Spacer(modifier = androidx.glance.widget.modifier.weight(1f))
-                Text(text = "$reminderCount напоминаний", fontSize = 12.sp)
-            }
-            Spacer(modifier = androidx.glance.widget.modifier.height(20.dp))
-            Button(
-                onClick = actionCallback { context, widgetId, params ->
-                    context.startActivity(
-                        android.content.Intent(context, Class.forName("com.habittracker.app.ui.MainActivity")).apply {
-                            flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                        }
+    private data class Stats(
+        val bestStreak: Int,
+        val doneToday: Int,
+        val totalToday: Int,
+        val nextReminder: String,
+        val reminderCount: Int,
+        val todayIndex: Int
+    )
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val stats = withContext(Dispatchers.IO) { loadStats(context) }
+
+        provideContent {
+            Column(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .background(WidgetColors.background)
+                    .cornerRadius(24.dp)
+                    .padding(18.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = context.getString(R.string.app_name),
+                        style = TextStyle(
+                            color = WidgetColors.text,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Spacer(modifier = GlanceModifier.defaultWeight())
+                    Text(
+                        text = "${stats.doneToday}/${stats.totalToday}",
+                        style = TextStyle(color = WidgetColors.secondary, fontSize = 13.sp)
                     )
                 }
-            ) {
-                Text(text = "Открыть приложение")
+
+                Spacer(modifier = GlanceModifier.height(14.dp))
+
+                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = stats.bestStreak.toString(),
+                        style = TextStyle(
+                            color = WidgetColors.primary,
+                            fontSize = 38.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Spacer(modifier = GlanceModifier.width(8.dp))
+                    Text(
+                        text = context.getString(R.string.widget_best_streak_days),
+                        style = TextStyle(color = WidgetColors.secondary, fontSize = 13.sp)
+                    )
+                }
+
+                Spacer(modifier = GlanceModifier.height(14.dp))
+
+                Row(modifier = GlanceModifier.fillMaxWidth()) {
+                    val names = listOf(
+                        context.getString(R.string.monday),
+                        context.getString(R.string.tuesday),
+                        context.getString(R.string.wednesday),
+                        context.getString(R.string.thursday),
+                        context.getString(R.string.friday),
+                        context.getString(R.string.saturday),
+                        context.getString(R.string.sunday)
+                    )
+                    names.forEachIndexed { index, name ->
+                        val isToday = index == stats.todayIndex
+                        Box(
+                            modifier = GlanceModifier
+                                .size(34.dp)
+                                .cornerRadius(10.dp)
+                                .background(if (isToday) WidgetColors.primary else WidgetColors.surface),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = name,
+                                style = TextStyle(
+                                    color = if (isToday) WidgetColors.onPrimary else WidgetColors.secondary,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
+                                )
+                            )
+                        }
+                        if (index < names.lastIndex) {
+                            Spacer(modifier = GlanceModifier.width(4.dp))
+                        }
+                    }
+                }
+
+                Spacer(modifier = GlanceModifier.height(14.dp))
+
+                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = context.getString(R.string.widget_next_reminder),
+                        style = TextStyle(color = WidgetColors.secondary, fontSize = 12.sp)
+                    )
+                    Spacer(modifier = GlanceModifier.defaultWeight())
+                    Text(
+                        text = stats.nextReminder,
+                        style = TextStyle(
+                            color = WidgetColors.text,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                }
+                Text(
+                    text = context.getString(R.string.widget_active_reminders, stats.reminderCount),
+                    style = TextStyle(color = WidgetColors.secondary, fontSize = 11.sp)
+                )
+
+                Spacer(modifier = GlanceModifier.defaultWeight())
+
+                Button(
+                    text = context.getString(R.string.widget_open_app),
+                    onClick = actionStartActivity<MainActivity>(),
+                    modifier = GlanceModifier.fillMaxWidth()
+                )
             }
         }
+    }
+
+    private suspend fun loadStats(context: Context): Stats {
+        val db = AppDatabase.getDatabase(context)
+        val today = startOfToday()
+        val calendar = Calendar.getInstance()
+        val dayIndex = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        val nowMinutes = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+
+        val habits = db.habitDao().getActiveHabits()
+        val dueToday = habits.filter { habit ->
+            when (habit.scheduleType) {
+                ScheduleType.DAILY.name -> true
+                ScheduleType.WEEKLY.name -> (habit.daysMask shr dayIndex) and 1 == 1
+                ScheduleType.N_TIMES.name -> true
+                else -> true
+            }
+        }
+
+        var doneToday = 0
+        dueToday.forEach { habit ->
+            if (db.completionDao().getByHabitAndDate(habit.id, today)?.completed == true) doneToday++
+        }
+
+        var bestStreak = 0
+        habits.forEach { habit ->
+            val dates = db.completionDao().getCompletedDates(habit.id).sorted().distinct()
+            if (dates.isEmpty()) return@forEach
+            var streak = 1
+            var habitBest = 1
+            for (i in 1 until dates.size) {
+                if (dates[i] - dates[i - 1] == 24L * 60 * 60 * 1000) {
+                    streak++
+                    if (streak > habitBest) habitBest = streak
+                } else {
+                    streak = 1
+                }
+            }
+            if (habitBest > bestStreak) bestStreak = habitBest
+        }
+
+        val reminders = habits.flatMap { db.reminderDao().getByHabit(it.id) }.filter { it.enabled }
+        val upcoming = reminders.map { it.hour * 60 + it.minute }
+            .filter { it >= nowMinutes }
+            .minOrNull()
+            ?: reminders.minOfOrNull { it.hour * 60 + it.minute }
+
+        val nextReminder = when {
+            upcoming == null -> "—"
+            upcoming >= nowMinutes -> String.format(Locale.getDefault(), "%02d:%02d", upcoming / 60, upcoming % 60)
+            else -> context.getString(
+                R.string.widget_tomorrow,
+                String.format(Locale.getDefault(), "%02d:%02d", upcoming / 60, upcoming % 60)
+            )
+        }
+
+        return Stats(
+            bestStreak = bestStreak,
+            doneToday = doneToday,
+            totalToday = dueToday.size,
+            nextReminder = nextReminder,
+            reminderCount = reminders.size,
+            todayIndex = dayIndex
+        )
+    }
+
+    private fun startOfToday(): Long {
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
     }
 }

@@ -27,9 +27,9 @@ class HabitRepositoryImpl(
     override suspend fun getHabitWithReminders(id: Long): Habit? =
         habitDao.getHabitById(id)?.let { it.toDomain(reminderDao.getByHabit(it.id)) }
 
-    override suspend fun addHabit(habit: Habit, reminders: List<ReminderTime>) {
+    override suspend fun addHabit(habit: Habit, reminders: List<ReminderTime>): Long {
         val entity = HabitEntity(
-            id = habit.id,
+            id = 0,
             name = habit.name,
             description = habit.description,
             iconCode = habit.iconCode,
@@ -41,18 +41,17 @@ class HabitRepositoryImpl(
             isArchived = habit.isArchived
         )
         val newId = habitDao.insert(entity)
-        val habitWithId = habit.copy(id = newId)
-        val reminderEntities = reminders.mapIndexed { index, r ->
+        reminders.mapIndexed { index, r ->
             ReminderTimeEntity(
-                id = r.id,
+                id = 0,
                 habitId = newId,
                 hour = r.hour,
                 minute = r.minute,
                 enabled = r.enabled,
-                requestCode = r.requestCode.let { if (it == 0) (newId * 100 + index).toInt() else it }
+                requestCode = (newId * 100 + index).toInt()
             )
-        }
-        reminderEntities.forEach { reminderDao.insert(it) }
+        }.forEach { reminderDao.insert(it) }
+        return newId
     }
 
     override suspend fun updateHabit(habit: Habit, reminders: List<ReminderTime>) {
@@ -73,12 +72,12 @@ class HabitRepositoryImpl(
         reminderDao.deleteByHabit(habit.id)
         reminders.mapIndexed { index, r ->
             ReminderTimeEntity(
-                id = r.id,
+                id = 0,
                 habitId = habit.id,
                 hour = r.hour,
                 minute = r.minute,
                 enabled = r.enabled,
-                requestCode = r.requestCode.let { if (it == 0) (habit.id * 100 + index).toInt() else it }
+                requestCode = (habit.id * 100 + index).toInt()
             )
         }.forEach { reminderDao.insert(it) }
     }

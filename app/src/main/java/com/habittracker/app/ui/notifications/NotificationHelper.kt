@@ -6,11 +6,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.habittracker.app.R
 import com.habittracker.app.domain.model.Habit
 import com.habittracker.app.domain.model.ReminderTime
+import com.habittracker.app.ui.MainActivity
 
 object NotificationHelper {
     const val CHANNEL_ID = "habit_reminders"
@@ -25,7 +28,7 @@ object NotificationHelper {
 
     private const val NOTIFICATION_ID_BASE = 10_000
 
-    fun createChannel(context: Context) {
+    fun createChannel(context: Context, soundEnabled: Boolean = true, vibrationEnabled: Boolean = true) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
@@ -33,13 +36,34 @@ object NotificationHelper {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = context.getString(R.string.notification_channel_description)
-                enableLights = true
-                enableVibration = true
+                enableLights(true)
+                enableVibration(vibrationEnabled)
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+                if (soundEnabled) {
+                    val attributes = AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .build()
+                    setSound(
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                        attributes
+                    )
+                } else {
+                    setSound(null, null)
+                }
             }
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
+    }
+
+    /** Пересоздаёт канал, чтобы применить звук и вибрацию из настроек. */
+    fun applyChannelSettings(context: Context, soundEnabled: Boolean, vibrationEnabled: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.deleteNotificationChannel(CHANNEL_ID)
+        }
+        createChannel(context, soundEnabled, vibrationEnabled)
     }
 
     fun showReminderNotification(context: Context, habit: Habit, reminder: ReminderTime, date: Long) {
@@ -48,7 +72,7 @@ object NotificationHelper {
 
         val contentIntent = PendingIntent.getActivity(
             context, 0,
-            Intent(context, Class.forName("com.habittracker.app.ui.MainActivity")).apply {
+            Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("habit_id", habit.id)
             },
@@ -58,6 +82,7 @@ object NotificationHelper {
         val doneIntent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_DONE
             putExtra(EXTRA_HABIT_ID, habit.id)
+            putExtra(EXTRA_REMINDER_ID, reminder.id)
             putExtra(EXTRA_DATE, date)
         }
         val donePending = PendingIntent.getBroadcast(
@@ -69,6 +94,7 @@ object NotificationHelper {
         val snoozeIntent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_SNOOZE
             putExtra(EXTRA_HABIT_ID, habit.id)
+            putExtra(EXTRA_REMINDER_ID, reminder.id)
             putExtra(EXTRA_DATE, date)
         }
         val snoozePending = PendingIntent.getBroadcast(

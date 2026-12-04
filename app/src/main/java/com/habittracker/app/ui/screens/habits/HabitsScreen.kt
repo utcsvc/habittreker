@@ -1,7 +1,7 @@
 package com.habittracker.app.ui.screens.habits
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,49 +11,48 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.unit.sp
+import com.habittracker.app.R
 import com.habittracker.app.domain.model.Habit
-import com.habittracker.app.ui.components.BrandButton
 import com.habittracker.app.ui.components.HabitCard
-import com.habittracker.app.ui.components.HabitChip
-import com.habittracker.app.ui.components.TextActionButton
 import com.habittracker.app.ui.navigation.Screen
 
 @Composable
 fun HabitsScreen(
-    navController: androidx.navigation.compose.NavHostController,
-    viewModel: HabitsViewModel = hiltViewModel()
+    navController: androidx.navigation.NavHostController,
+    viewModel: HabitsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
     LaunchedEffect(Unit) { viewModel.load() }
 
-    var tabIndex by remember { mutableStateOf(0) }
+    var tabIndex by remember { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = "Мои привычки", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(text = stringResource(R.string.habits_title), style = MaterialTheme.typography.titleLarge) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 )
@@ -64,11 +63,11 @@ fun HabitsScreen(
                 onClick = { navController.navigate(Screen.AddEditHabit().route) },
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
-                Text(text = "+", style = androidx.compose.material3.TextStyle(
-                    fontSize = 28.sp,
-                    fontWeight = androidx.compose.ui.unit.FontWeight.Bold,
+                Text(
+                    text = "+",
+                    style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onPrimary
-                ))
+                )
             }
         },
         floatingActionButtonPosition = FabPosition.End
@@ -76,16 +75,15 @@ fun HabitsScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
             TabRow(
                 selectedTabIndex = tabIndex,
-                onTabSelected = { tabIndex = it },
                 containerColor = MaterialTheme.colorScheme.surfaceContainer
             ) {
                 Tab(
-                    text = { Text(text = "Активные", style = MaterialTheme.typography.bodyMedium) },
+                    text = { Text(text = stringResource(R.string.habits_tab_active), style = MaterialTheme.typography.bodyMedium) },
                     selected = tabIndex == 0,
                     onClick = { tabIndex = 0 }
                 )
                 Tab(
-                    text = { Text(text = "Архив", style = MaterialTheme.typography.bodyMedium) },
+                    text = { Text(text = stringResource(R.string.habits_tab_archive), style = MaterialTheme.typography.bodyMedium) },
                     selected = tabIndex == 1,
                     onClick = { tabIndex = 1 }
                 )
@@ -94,30 +92,40 @@ fun HabitsScreen(
 
             val list = if (tabIndex == 0) viewModel.active else viewModel.archived
 
-            if (viewModel.isLoading) {
-                androidx.compose.material3.CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            } else if (list.isEmpty()) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Text(
-                        text = if (tabIndex == 0) "Нет активных привычек" else "Архив пуст",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            when {
+                viewModel.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                    items(items = list, key = { it.id }) { habit ->
-                        HabitRow(
-                            habit = habit,
-                            archived = tabIndex == 1,
-                            onClick = { navController.navigate("habit_detail/${habit.id}") },
-                            onArchive = { viewModel.archive(habit, !tabIndex == 1) },
-                            onDelete = { viewModel.delete(habit) },
-                            viewModel = viewModel
+
+                list.isEmpty() -> {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        Text(
+                            text = stringResource(
+                                if (tabIndex == 0) R.string.habits_no_active else R.string.habits_archive_empty
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                }
+
+                else -> {
+                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                        items(items = list, key = { it.id }) { habit ->
+                            HabitRow(
+                                habit = habit,
+                                archived = tabIndex == 1,
+                                onClick = { navController.navigate("habit_detail/${habit.id}") },
+                                onArchive = { viewModel.archive(habit, tabIndex == 0) },
+                                onDelete = { viewModel.delete(habit) }
+                            )
+                        }
                     }
                 }
             }
@@ -131,34 +139,32 @@ fun HabitRow(
     archived: Boolean,
     onClick: () -> Unit,
     onArchive: () -> Unit,
-    onDelete: () -> Unit,
-    viewModel: HabitsViewModel
+    onDelete: () -> Unit
 ) {
     HabitCard(
         title = habit.name,
-        subtitle = if (habit.description.isNullOrBlank()) null else habit.description,
-        iconCode = "drop",
+        subtitle = habit.description?.takeIf { it.isNotBlank() },
+        iconCode = habit.iconCode,
         iconColor = habit.color,
+        onClick = onClick,
         trailing = {
             Row {
-                IconButton(onClick = onArchive) {
-                    Icon(
-                        imageVector = if (archived) androidx.compose.material.icons.Icons.Default.ArrowUpward else androidx.compose.material.icons.Icons.Default.Archive,
-                        contentDescription = if (archived) "Восстановить" else "В архив",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                TextButton(onClick = onArchive) {
+                    Text(
+                        text = stringResource(
+                            if (archived) R.string.habit_return else R.string.habit_archive
+                        ),
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Default.Delete,
-                        contentDescription = "Удалить",
-                        tint = MaterialTheme.colorScheme.error
+                TextButton(onClick = onDelete) {
+                    Text(
+                        text = stringResource(R.string.habit_delete),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
             }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
+        }
     )
 }

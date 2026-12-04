@@ -1,74 +1,138 @@
 package com.habittracker.app.widget
 
 import android.content.Context
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.Button
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.actionCallback
-import androidx.glance.widget.Box
-import androidx.glance.widget.Button
-import androidx.glance.widget.Column
-import androidx.glance.widget.Row
-import androidx.glance.widget.Spacer
-import androidx.glance.widget.Text
-import androidx.glance.widget.*
+import androidx.glance.appwidget.LinearProgressIndicator
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import com.habittracker.app.R
 import com.habittracker.app.data.local.database.AppDatabase
-import com.habittracker.app.ui.notifications.NotificationHelper
+import com.habittracker.app.domain.model.ScheduleType
+import com.habittracker.app.ui.MainActivity
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import androidx.glance.widget.Color
+import kotlinx.coroutines.withContext
+import java.util.Calendar
+import kotlin.math.roundToInt
 
 class SmallWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: Int) = @Composable {
-        val today = System.currentTimeMillis() - (System.currentTimeMillis() % (24 * 60 * 60 * 1000))
-        val db = AppDatabase.getDatabase(context)
-        val stats = runBlocking(Dispatchers.IO) {
-            val habits = db.habitDao().getActiveHabits()
-            var due = 0
-            var done = 0
-            for (h in habits) {
-                due++
-                if (db.completionDao().getByHabitAndDate(h.id, today) != null) done++
-            }
-            Pair(done, due)
-        }
-        val (done, total) = stats
-        val percent = if (total == 0) 0f else done / total.toFloat()
 
-        Column(
-            modifier = androidx.glance.widget.modifier.fillMaxSize()
-                .padding(16.dp)
-                .background(Color(red = 250, green = 250, blue = 249))
-        ) {
-            Row {
-                Text(text = "Сегодня", fontSize = 14.sp)
-                Spacer(modifier = androidx.glance.widget.modifier.weight(1f))
-                Text(text = "$done из $total", fontSize = 16.sp)
-            }
-            Spacer(modifier = androidx.glance.widget.modifier.height(12.dp))
-            Row {
-                Box(
-                    modifier = androidx.glance.widget.modifier.size(56.dp)
-                        .background(Color(red = 99, green = 102, blue = 241))
-                ) {
-                    Text(text = "${(percent * 100).roundToInt()}%", fontSize = 20.sp)
-                }
-                Spacer(modifier = androidx.glance.widget.modifier.width(12.dp))
-                Column {
-                    Text(text = "Прогресс дня", fontSize = 12.sp)
-                    Text(text = if (total == 0) "Привычек нет" else "к цели", fontSize = 12.sp)
-                }
-                Spacer(modifier = androidx.glance.widget.modifier.weight(1f))
-                Button(
-                    onClick = actionCallback { context, widgetId, params ->
-                        context.startActivity(
-                            android.content.Intent(context, Class.forName("com.habittracker.app.ui.MainActivity")).apply {
-                                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                            }
+    private data class Progress(val done: Int, val total: Int) {
+        val fraction: Float
+            get() = if (total == 0) 0f else done.toFloat() / total
+    }
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val progress = withContext(Dispatchers.IO) { loadProgress(context) }
+
+        provideContent {
+            Column(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .background(WidgetColors.background)
+                    .cornerRadius(20.dp)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Row(modifier = GlanceModifier.fillMaxWidth()) {
+                    Text(
+                        text = context.getString(R.string.nav_today),
+                        style = TextStyle(
+                            color = WidgetColors.secondary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
                         )
-                    }
-                ) {
-                    Text(text = "Открыть приложение")
+                    )
+                    Spacer(modifier = GlanceModifier.defaultWeight())
+                    Text(
+                        text = context.getString(
+                            R.string.widget_done_of,
+                            progress.done,
+                            progress.total
+                        ),
+                        style = TextStyle(color = WidgetColors.secondary, fontSize = 13.sp)
+                    )
                 }
+
+                Spacer(modifier = GlanceModifier.height(8.dp))
+
+                Text(
+                    text = "${(progress.fraction * 100f).roundToInt()}%",
+                    style = TextStyle(
+                        color = WidgetColors.primary,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Text(
+                    text = context.getString(R.string.widget_completed_today),
+                    style = TextStyle(color = WidgetColors.secondary, fontSize = 12.sp)
+                )
+
+                Spacer(modifier = GlanceModifier.height(10.dp))
+
+                LinearProgressIndicator(
+                    progress = progress.fraction.coerceIn(0f, 1f),
+                    modifier = GlanceModifier.fillMaxWidth().height(8.dp),
+                    color = WidgetColors.primary,
+                    backgroundColor = WidgetColors.surface
+                )
+
+                Spacer(modifier = GlanceModifier.defaultWeight())
+
+                Button(
+                    text = context.getString(R.string.widget_open_app),
+                    onClick = actionStartActivity<MainActivity>(),
+                    modifier = GlanceModifier.fillMaxWidth()
+                )
             }
         }
+    }
+
+    private suspend fun loadProgress(context: Context): Progress {
+        val db = AppDatabase.getDatabase(context)
+        val today = startOfToday()
+        val dayIndex = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
+
+        val habits = db.habitDao().getActiveHabits().filter { habit ->
+            when (habit.scheduleType) {
+                ScheduleType.DAILY.name -> true
+                ScheduleType.WEEKLY.name -> (habit.daysMask shr dayIndex) and 1 == 1
+                ScheduleType.N_TIMES.name -> true
+                else -> true
+            }
+        }
+
+        var done = 0
+        habits.forEach { habit ->
+            if (db.completionDao().getByHabitAndDate(habit.id, today)?.completed == true) done++
+        }
+        return Progress(done = done, total = habits.size)
+    }
+
+    private fun startOfToday(): Long {
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
     }
 }

@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.habittracker.app.data.local.database.entity.HabitCompletionEntity
-import kotlin.coroutines.suspendFunction
 
 @Dao
 interface CompletionDao {
